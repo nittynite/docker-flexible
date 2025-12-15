@@ -1,0 +1,58 @@
+
+FROM php:8.4-fpm
+
+LABEL version="1.0"
+LABEL description="flexiibl-app-php"
+
+RUN apt-get update \
+	&& apt-get install -y \
+		libfreetype6-dev \
+		libjpeg62-turbo-dev \
+		libmcrypt-dev \
+		libpng-dev \
+		libwebp-dev \
+		libjpeg-dev \
+		zlib1g-dev \
+        libxml2-dev \
+        libzip-dev \
+        libonig-dev \
+        libcurl4-openssl-dev \
+        graphviz 
+
+RUN apt-get install -y \
+            libonig-dev \
+            && docker-php-ext-install iconv mbstring
+RUN apt-get install -y curl
+
+RUN docker-php-ext-configure gd \
+		--with-freetype=/usr/include/ \
+		--with-jpeg=/usr/include/ \
+		--with-webp=/usr/include/
+
+RUN docker-php-ext-install -j$(nproc) gd
+
+# RUN apt-get purge -y \
+# 		libfreetype6-dev \
+# 		libpng-dev \
+# 		libjpeg-dev
+
+RUN docker-php-ext-install bcmath && docker-php-ext-enable bcmath 
+RUN docker-php-ext-install curl && docker-php-ext-enable curl
+RUN docker-php-ext-install gd && docker-php-ext-enable gd 
+#RUN docker-php-ext-install json && docker-php-ext-enable json
+RUN docker-php-ext-install iconv && docker-php-ext-enable iconv
+RUN docker-php-ext-install mbstring && docker-php-ext-enable mbstring
+RUN docker-php-ext-install mysqli && docker-php-ext-enable mysqli 
+RUN docker-php-ext-install pdo && docker-php-ext-enable pdo 
+RUN pecl install -f xdebug && docker-php-ext-enable xdebug
+
+
+# WORKDIR /etc/php
+# COPY ./php.ini /etc/php/php.ini
+# WORKDIR /etc/php/conf.d
+# COPY ./xdebug.ini /etc/php/conf.d/php.ini
+# RUN mkdir /home/toursys.app/public_html && chmod 755 /home/toursys.app/public_html
+# WORKDIR /home/toursys.app/public_html
+# COPY cd /home/toursys.app/public_html && git clonse $GIT_REPOSITORY
+
+# EXPOSE 9000

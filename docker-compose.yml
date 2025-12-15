@@ -1,0 +1,77 @@
+name: flexibl
+services:
+  flexiibl-nginx:
+      container_name: flexiibl-nginx
+      image: nginx:latest
+      networks:
+            - flexiibl
+      build: 
+        context: ./nginx
+        dockerfile: ./dockerfile
+      ports:
+         - "80:80"
+         - "443:443"
+      expose:
+            - 80
+            - 443
+      volumes:
+            - /Volumes/Data/dockers/flexiibl/nginx/nginx.conf:/etc/nginx/nginx.conf
+            - /Volumes/Data/clients/flexiibl/app:/home/flexiibl/public_html
+  flexiibl-php:
+      container_name: flexiibl-php
+      image: flexiibl-php
+      networks:
+            - flexiibl
+      build:
+            context: ./php
+            dockerfile: ./dockerfile
+      expose:
+       - 9000
+      volumes:
+            - /Volumes/Data/dockers/flexiibl/php/php.ini:/usr/local/etc/php/php.ini
+            - /Volumes/Data/clients/flexiibl/app:/home/flexiibl/public_html
+      depends_on:
+        ["flexiibl-mysql"]
+  flexiibl-mysql:
+    image: mysql:latest
+    container_name: flexiibl-mysql
+    networks:
+            - flexiibl
+    build: 
+      context: ./mysql
+      dockerfile: ./dockerfile
+    expose:
+      - 3306
+    restart: always
+    privileged: true
+    command: --secure-file-priv=/tmp
+    environment:
+      MYSQL_DATABASE: flexiibl
+      MYSQL_ROOT_PASSWORD: 493119136
+    ports:
+      - "3306:3306"
+    volumes:
+      - /Volumes/Data/db/mysql-flexiibl/data:/var/lib/mysql
+      - /Volumes/Data/dockers/flexiibl/mysql/my.cnf:/etc/my.cnf
+  flexiibl-phpmyadmin:
+      container_name: flexiibl-phpmyadmin
+      image: flexiibl-phpmyadmin
+      networks:
+          - flexiibl 
+      build:
+          context: ./phpmyadmin
+          dockerfile: ./dockerfile
+      ports:
+          - 59000:80
+      depends_on: ["flexiibl-mysql"]
+      environment:
+          PMA_HOST: flexiibl-mysql
+  
+  # flexiibl-asterisk:
+
+  # flexibl-opensign:
+  
+
+networks:
+    flexiibl:
+        name: flexiibl
